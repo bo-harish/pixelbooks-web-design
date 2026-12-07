@@ -229,21 +229,21 @@ const PRESETS = ["MTD", "QTD", "YTD", "Last 30 days", "Custom"] as const;
 function UserTypeBadge({ type }: { type: "Student" | "Staff" | string }) {
   if (type === "Staff" || type === "Library Staff") {
     return (
-      <div className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-2 py-0.5 shadow-2xs">
-        <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-indigo-500/12 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
-          <UserCog size={9} />
+      <div className="inline-flex items-center gap-2">
+        <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-indigo-500/12 text-indigo-600 dark:bg-indigo-500/20 dark:text-indigo-400">
+          <UserCog size={14} />
         </span>
-        <span className="text-[11px] font-medium text-foreground">Library Staff</span>
+        <span className="text-[13px] font-semibold text-foreground">Library Staff</span>
       </div>
     );
   }
 
   return (
-    <div className="inline-flex items-center gap-1.5 rounded-full border border-border/80 bg-card px-2 py-0.5 shadow-2xs">
-      <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
-        <GraduationCap size={9} />
+    <div className="inline-flex items-center gap-2">
+      <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-emerald-500/12 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400">
+        <GraduationCap size={14} />
       </span>
-      <span className="text-[11px] font-medium text-foreground">Student</span>
+      <span className="text-[13px] font-semibold text-foreground">Student</span>
     </div>
   );
 }
@@ -1442,35 +1442,80 @@ function LibraryAdminUsersPage() {
                   <DropdownMenuTrigger asChild>
                     <button
                       type="button"
-                      className="flex h-14 w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-secondary/40 focus:border-[var(--brand)] shadow-sm"
+                      className="flex h-14 w-full items-center justify-between gap-3 rounded-xl border-2 border-[var(--brand)]/50 bg-card px-3.5 text-sm font-semibold text-foreground outline-none transition-all hover:border-[var(--brand)] hover:bg-secondary/30 focus:border-[var(--brand)] shadow-sm cursor-pointer"
                     >
-                      <UserTypeBadge type={addUserType} />
-                      <ChevronDown size={16} className="text-muted-foreground" />
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                            addUserType === "Staff"
+                              ? "bg-indigo-500/15 text-indigo-600 dark:bg-indigo-500/25 dark:text-indigo-400"
+                              : "bg-emerald-500/15 text-emerald-600 dark:bg-emerald-500/25 dark:text-emerald-400"
+                          }`}
+                        >
+                          {addUserType === "Staff" ? (
+                            <UserCog size={16} />
+                          ) : (
+                            <GraduationCap size={16} />
+                          )}
+                        </span>
+                        <span className="text-sm font-bold text-foreground truncate">
+                          {addUserType === "Staff" ? "Library Staff" : "Student"}
+                        </span>
+                      </div>
+                      <ChevronDown size={16} className="text-muted-foreground shrink-0" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
                     align="start"
-                    className="w-[224px] bg-card border border-border rounded-xl shadow-lg z-50 p-1.5 space-y-1"
+                    className="w-[270px] bg-card border border-border rounded-xl shadow-xl z-50 p-2 space-y-1.5"
                   >
                     <DropdownMenuItem
                       onClick={() => setAddUserType("Student")}
-                      className={`flex items-center justify-between px-3 py-2 text-sm transition-colors cursor-pointer rounded-lg ${
+                      className={`flex items-center justify-between gap-3 px-3 py-2.5 transition-colors cursor-pointer rounded-lg ${
                         addUserType === "Student"
-                          ? "bg-secondary font-semibold text-foreground"
-                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                          ? "bg-emerald-500/10 text-foreground border border-emerald-500/25"
+                          : "text-foreground hover:bg-secondary/70 border border-transparent"
                       }`}
                     >
-                      <UserTypeBadge type="Student" />
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:bg-emerald-500/25 dark:text-emerald-400">
+                          <GraduationCap size={16} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-foreground leading-tight">Student</p>
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            Course & batch access
+                          </p>
+                        </div>
+                      </div>
+                      {addUserType === "Student" && (
+                        <Check size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      )}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => setAddUserType("Staff")}
-                      className={`flex items-center justify-between px-3 py-2 text-sm transition-colors cursor-pointer rounded-lg ${
+                      className={`flex items-center justify-between gap-3 px-3 py-2.5 transition-colors cursor-pointer rounded-lg ${
                         addUserType === "Staff"
-                          ? "bg-secondary font-semibold text-foreground"
-                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                          ? "bg-indigo-500/10 text-foreground border border-indigo-500/25"
+                          : "text-foreground hover:bg-secondary/70 border border-transparent"
                       }`}
                     >
-                      <UserTypeBadge type="Staff" />
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-600 dark:bg-indigo-500/25 dark:text-indigo-400">
+                          <UserCog size={16} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-foreground leading-tight">
+                            Library Staff
+                          </p>
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            Faculty & staff access
+                          </p>
+                        </div>
+                      </div>
+                      {addUserType === "Staff" && (
+                        <Check size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      )}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
