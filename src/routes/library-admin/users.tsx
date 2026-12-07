@@ -12,6 +12,7 @@ import {
   ChevronRight,
   X,
   User,
+  Users,
   ArrowLeft,
   Shield,
   BookOpen,
@@ -1099,35 +1100,78 @@ function LibraryAdminUsersPage() {
       title="Library Users"
       subtitle="Manage university library users, mobile access, and borrowing active statuses."
     >
-      <div className="space-y-6 p-4 md:p-8">
-        {/* Single Line Filter Toolbar */}
-        <div className="flex flex-col xl:flex-row xl:items-center gap-2.5 rounded-xl border border-border bg-card p-4 relative z-10">
-          {/* User Type Tabs (Left Side) */}
-          <div className="flex h-11 items-center rounded-lg border border-border bg-secondary/40 p-1 shrink-0 self-start xl:self-auto">
+      <div className="space-y-5 p-4 md:p-8">
+        {/* User Type Tabs (Left Side) */}
+        <div className="flex items-center justify-between">
+          <div className="inline-flex items-center gap-1 rounded-xl border border-border bg-secondary/40 p-1 shadow-2xs">
             {(
               [
-                { value: "All", label: "All" },
-                { value: "Staff", label: "Staff" },
-                { value: "Student", label: "Students" },
+                {
+                  value: "All",
+                  label: "All",
+                  count: users.length,
+                  icon: Users,
+                  activeIconClass: "text-[var(--brand)]",
+                  activeBadgeClass: "bg-[var(--brand)]/12 text-[var(--brand)]",
+                },
+                {
+                  value: "Student",
+                  label: "Students",
+                  count: users.filter((u) => u.userType === "Student").length,
+                  icon: GraduationCap,
+                  activeIconClass: "text-emerald-600 dark:text-emerald-400",
+                  activeBadgeClass:
+                    "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300",
+                },
+                {
+                  value: "Staff",
+                  label: "Staff",
+                  count: users.filter((u) => u.userType === "Staff").length,
+                  icon: UserCog,
+                  activeIconClass: "text-indigo-600 dark:text-indigo-400",
+                  activeBadgeClass:
+                    "bg-indigo-500/12 text-indigo-700 dark:text-indigo-300",
+                },
               ] as const
-            ).map((tab) => (
-              <button
-                key={tab.value}
-                type="button"
-                onClick={() => {
-                  setTypeFilter(tab.value);
-                  setPage(1);
-                }}
-                className={`h-full px-3.5 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
-                  typeFilter === tab.value
-                    ? "bg-card text-foreground shadow-xs border border-border"
-                    : "text-muted-foreground hover:text-foreground border border-transparent"
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
+            ).map((tab) => {
+              const Icon = tab.icon;
+              const isActive = typeFilter === tab.value;
+              return (
+                <button
+                  key={tab.value}
+                  type="button"
+                  onClick={() => {
+                    setTypeFilter(tab.value);
+                    setPage(1);
+                  }}
+                  className={`inline-flex h-9 items-center gap-2 rounded-lg px-3.5 text-xs font-semibold transition-all cursor-pointer whitespace-nowrap ${
+                    isActive
+                      ? "bg-card text-foreground shadow-sm border border-border/80"
+                      : "text-muted-foreground hover:text-foreground hover:bg-card/50 border border-transparent"
+                  }`}
+                >
+                  <Icon
+                    size={15}
+                    className={isActive ? tab.activeIconClass : "text-muted-foreground"}
+                  />
+                  <span>{tab.label}</span>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-[11px] font-bold leading-none ${
+                      isActive
+                        ? tab.activeBadgeClass
+                        : "bg-secondary text-muted-foreground"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
           </div>
+        </div>
+
+        {/* Single Line Filter Toolbar */}
+        <div className="flex flex-col xl:flex-row xl:items-center gap-2.5 rounded-xl border border-border bg-card p-4 relative z-10">
 
           {/* Main Search Bar */}
           <div className="relative flex-1 min-w-[200px] w-full">
