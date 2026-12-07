@@ -18,6 +18,7 @@ import {
   Camera,
   GraduationCap,
   UserCog,
+  Check,
 } from "lucide-react";
 import { AppShell } from "@/components/app-shell";
 import { DropdownSelect } from "@/components/ui/dropdown-select";
@@ -282,6 +283,7 @@ function LibraryAdminUsersPage() {
   const [editStudentId, setEditStudentId] = useState("");
   const [editEnrollmentId, setEditEnrollmentId] = useState("");
   const [editEnrollmentDate, setEditEnrollmentDate] = useState("09 April 2025");
+  const [editDepartment, setEditDepartment] = useState(departments[0]);
   const [editCourse, setEditCourse] = useState("B.Com (CA)");
   const [editBatch, setEditBatch] = useState("2025,2029");
   const [editAddress, setEditAddress] = useState("");
@@ -476,6 +478,7 @@ function LibraryAdminUsersPage() {
     setEditStudentId(formattedId);
     setEditEnrollmentId("");
     setEditEnrollmentDate("09 April 2025");
+    setEditDepartment(u.department || departments[0]);
     setEditCourse(u.userType === "Student" ? "B.Com (CA)" : "Administration");
     setEditBatch("2025,2029");
     setEditAddress("");
@@ -502,7 +505,7 @@ function LibraryAdminUsersPage() {
         mobileAccess: false,
         status: "Active",
         joinDate: new Date().toISOString().split("T")[0],
-        department: editCourse, // Store course as department for now
+        department: editUserType === "Student" ? editDepartment : editCourse,
       };
       setUsers([newUser, ...users]);
       toast.success(`New user ${newUser.name} created successfully!`);
@@ -516,6 +519,7 @@ function LibraryAdminUsersPage() {
                 name: editName.toUpperCase(),
                 userType: editUserType,
                 email: editEmail.toLowerCase(),
+                department: editUserType === "Student" ? editDepartment : editCourse,
               }
             : u,
         ),
@@ -669,38 +673,88 @@ function LibraryAdminUsersPage() {
               </div>
 
               {/* User Type Display with border/label */}
-              <div className="w-56 self-start sm:self-center">
-                <span className="mb-1.5 block text-sm font-medium text-foreground">User Type</span>
+              <div className="w-full sm:w-64 self-start sm:self-center">
+                <span className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  User Type
+                </span>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <button className="flex h-14 w-full items-center justify-between gap-3 rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground outline-none transition-colors hover:bg-secondary/40 focus:border-[var(--brand)] shadow-sm">
-                      <UserTypeBadge type={editUserType} />
-                      <ChevronDown size={16} className="text-muted-foreground" />
+                    <button
+                      type="button"
+                      className="flex h-14 w-full items-center justify-between gap-3 rounded-xl border-2 border-[var(--brand)]/50 bg-card px-3.5 text-sm font-semibold text-foreground outline-none transition-all hover:border-[var(--brand)] hover:bg-secondary/30 focus:border-[var(--brand)] shadow-sm cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span
+                          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${
+                            editUserType === "Staff"
+                              ? "bg-indigo-500/15 text-indigo-600 dark:bg-indigo-500/25 dark:text-indigo-400"
+                              : "bg-emerald-500/15 text-emerald-600 dark:bg-emerald-500/25 dark:text-emerald-400"
+                          }`}
+                        >
+                          {editUserType === "Staff" ? (
+                            <UserCog size={16} />
+                          ) : (
+                            <GraduationCap size={16} />
+                          )}
+                        </span>
+                        <span className="text-sm font-bold text-foreground truncate">
+                          {editUserType === "Staff" ? "Library Staff" : "Student"}
+                        </span>
+                      </div>
+                      <ChevronDown size={16} className="text-muted-foreground shrink-0" />
                     </button>
                   </DropdownMenuTrigger>
                   <DropdownMenuContent
-                    align="start"
-                    className="w-[224px] bg-card border border-border rounded-xl shadow-lg z-50 p-1.5 space-y-1"
+                    align="end"
+                    className="w-[270px] bg-card border border-border rounded-xl shadow-xl z-50 p-2 space-y-1.5"
                   >
                     <DropdownMenuItem
                       onClick={() => setEditUserType("Student")}
-                      className={`flex items-center justify-between px-3 py-2 text-sm transition-colors cursor-pointer rounded-lg ${
+                      className={`flex items-center justify-between gap-3 px-3 py-2.5 transition-colors cursor-pointer rounded-lg ${
                         editUserType === "Student"
-                          ? "bg-secondary font-semibold text-foreground"
-                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                          ? "bg-emerald-500/10 text-foreground border border-emerald-500/25"
+                          : "text-foreground hover:bg-secondary/70 border border-transparent"
                       }`}
                     >
-                      <UserTypeBadge type="Student" />
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-600 dark:bg-emerald-500/25 dark:text-emerald-400">
+                          <GraduationCap size={16} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-foreground leading-tight">Student</p>
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            Course & batch access
+                          </p>
+                        </div>
+                      </div>
+                      {editUserType === "Student" && (
+                        <Check size={16} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      )}
                     </DropdownMenuItem>
                     <DropdownMenuItem
                       onClick={() => setEditUserType("Staff")}
-                      className={`flex items-center justify-between px-3 py-2 text-sm transition-colors cursor-pointer rounded-lg ${
+                      className={`flex items-center justify-between gap-3 px-3 py-2.5 transition-colors cursor-pointer rounded-lg ${
                         editUserType === "Staff"
-                          ? "bg-secondary font-semibold text-foreground"
-                          : "text-muted-foreground hover:bg-secondary hover:text-foreground"
+                          ? "bg-indigo-500/10 text-foreground border border-indigo-500/25"
+                          : "text-foreground hover:bg-secondary/70 border border-transparent"
                       }`}
                     >
-                      <UserTypeBadge type="Staff" />
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-indigo-500/15 text-indigo-600 dark:bg-indigo-500/25 dark:text-indigo-400">
+                          <UserCog size={16} />
+                        </span>
+                        <div className="min-w-0">
+                          <p className="text-sm font-bold text-foreground leading-tight">
+                            Library Staff
+                          </p>
+                          <p className="text-[11px] text-muted-foreground truncate">
+                            Faculty & staff access
+                          </p>
+                        </div>
+                      </div>
+                      {editUserType === "Staff" && (
+                        <Check size={16} className="text-indigo-600 dark:text-indigo-400 shrink-0" />
+                      )}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>
@@ -791,8 +845,33 @@ function LibraryAdminUsersPage() {
                     </div>
                   </div>
 
-                  {/* Row 3: Course & Batch */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                  {/* Row 3: Department, Course & Batch */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+                    {/* Department Selection */}
+                    <div>
+                      <span className="mb-1.5 block text-sm font-medium text-foreground">
+                        Department<span className="text-red-500">*</span>
+                      </span>
+                      <div className="relative">
+                        <select
+                          value={editDepartment}
+                          onChange={(e) => setEditDepartment(e.target.value)}
+                          className="h-14 w-full appearance-none rounded-xl border border-border bg-card px-4 pr-9 text-sm outline-none transition-colors focus:border-[var(--brand)]"
+                        >
+                          <option value="Accountancy">Accountancy</option>
+                          {departments.map((dept) => (
+                            <option key={dept} value={dept}>
+                              {dept}
+                            </option>
+                          ))}
+                        </select>
+                        <ChevronDown
+                          size={16}
+                          className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-muted-foreground"
+                        />
+                      </div>
+                    </div>
+
                     {/* Course Selection */}
                     <div>
                       <span className="mb-1.5 block text-sm font-medium text-foreground">
@@ -1023,6 +1102,33 @@ function LibraryAdminUsersPage() {
       <div className="space-y-6 p-4 md:p-8">
         {/* Single Line Filter Toolbar */}
         <div className="flex flex-col xl:flex-row xl:items-center gap-2.5 rounded-xl border border-border bg-card p-4 relative z-10">
+          {/* User Type Tabs (Left Side) */}
+          <div className="flex h-11 items-center rounded-lg border border-border bg-secondary/40 p-1 shrink-0 self-start xl:self-auto">
+            {(
+              [
+                { value: "All", label: "All" },
+                { value: "Staff", label: "Staff" },
+                { value: "Student", label: "Students" },
+              ] as const
+            ).map((tab) => (
+              <button
+                key={tab.value}
+                type="button"
+                onClick={() => {
+                  setTypeFilter(tab.value);
+                  setPage(1);
+                }}
+                className={`h-full px-3.5 rounded-md text-xs font-semibold transition-all cursor-pointer flex items-center justify-center whitespace-nowrap ${
+                  typeFilter === tab.value
+                    ? "bg-card text-foreground shadow-xs border border-border"
+                    : "text-muted-foreground hover:text-foreground border border-transparent"
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
           {/* Main Search Bar */}
           <div className="relative flex-1 min-w-[200px] w-full">
             <Search
@@ -1054,21 +1160,6 @@ function LibraryAdminUsersPage() {
             searchable
             searchPlaceholder="Search status..."
             className="w-full sm:w-auto min-w-[130px] shrink-0"
-          />
-
-          {/* Type Dropdown Filter */}
-          <DropdownSelect
-            value={typeFilter === "All" ? "All Types" : `${typeFilter}s`}
-            options={["All Types", "Staffs", "Students"]}
-            onChange={(label) => {
-              if (label === "All Types") setTypeFilter("All");
-              else if (label === "Staffs") setTypeFilter("Staff");
-              else if (label === "Students") setTypeFilter("Student");
-              setPage(1);
-            }}
-            searchable
-            searchPlaceholder="Search type..."
-            className="w-full sm:w-auto min-w-[120px] shrink-0"
           />
 
           {/* Preset Dropdown */}
@@ -1149,6 +1240,7 @@ function LibraryAdminUsersPage() {
               setEditStudentId("");
               setEditEnrollmentId("");
               setEditEnrollmentDate("");
+              setEditDepartment(departments[0]);
               setEditCourse("B.Com (CA)");
               setEditBatch("2025,2029");
               setEditAddress("");
@@ -1175,7 +1267,7 @@ function LibraryAdminUsersPage() {
                   <th className="pb-3 px-4 font-semibold">User Type</th>
                   <th className="pb-3 px-4 font-semibold">Borrows</th>
                   <th className="pb-3 px-4 font-semibold text-center">Mobile Access</th>
-                  <th className="pb-3 px-4 font-semibold text-center">Enable/Disable</th>
+                  <th className="pb-3 px-4 font-semibold text-center">Active/Inactive</th>
                   <th className="pb-3 pl-4 font-semibold text-right pr-6"></th>
                 </tr>
               </thead>
